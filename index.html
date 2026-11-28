@@ -264,6 +264,7 @@ function banner(r) {
   (r.msgs || []).forEach(function (m) {
     if (/^プラチナクラス達成/.test(m)) h.push(['up', 'プラチナクラス達成！更新ありがとうございます']);
     else if (/ファーストクラス達成/.test(m) && /ファーストクラスのまま/.test(m)) h.push(['up', 'ファーストクラス達成！引き続き、ファーストクラスです']);
+    else if (/^ファーストクラス達成！金額条件/.test(m)) h.push(['up', 'ファーストクラス達成！プラチナクラスに昇格しました']);       // 1年が過ぎたあと、金額の条件でプラチナへ
     else if (/達成/.test(m)) h.push(['up', m.replace(/新しい.*$/, '').replace(/！$/, '') + '！ 次のご来店から特典が変わります']);
     else if (/戻ります|更新しました/.test(m)) h.push(['up', m.split('。')[0]]);
   });
@@ -302,16 +303,17 @@ function drawCard(r) {
     kb.className = 'box kw used';
     kb.innerHTML = '<div class="kt">極　ご利用済み</div>' + (k.d ? '<div class="ks">' + esc(jp(k.d)) + 'にご利用いただきました</div>' : '') + '<div class="kth">いつもありがとうございます</div>'; kb.hidden = false;
   } else { kb.hidden = true; kb.innerHTML = ''; }
-  var p = c.plat, pb = $('plat');
+  var isF = c.rank === 'ファースト', p = c.plat || (isF && c.first && c.first.target ? c.first : null), pb = $('plat');      // ファーストも、プラチナと同じ「期限・ご利用額」を出す
   if (p) {
-    var pct = p.amount != null ? Math.min(100, Math.round(p.amount / p.target * 100)) : 0, hh = '<div class="lbl">プラチナ更新まで</div>';
+    var verb = isF ? '昇格' : '更新', gname = isF ? 'プラチナクラスになれます' : '更新できます';
+    var pct = p.amount != null ? Math.min(100, Math.round(p.amount / p.target * 100)) : 0, hh = '<div class="lbl">プラチナ' + verb + 'まで</div>';
     if (p.amount != null) {
       hh += '<div class="amt">' + yen(p.amount) + '<small>/ ' + yen(p.target) + '</small></div><div class="bar"><i style="width:' + pct + '%"></i></div>';
-      hh += p.ok ? '<div class="rem">更新の条件を達成しています</div>' : '<div class="rem">あと ' + yen(Math.max(0, p.target - p.amount)) + ' で更新</div>';
-      if (p.deadline) hh += '<div class="dl">' + jp(p.deadline) + 'までに</div>';
-      hh += '<div class="note">' + jp(p.asof) + '時点の金額です（月初に更新）。<br>施術のご利用額、税込。ポイントでの更新もできます。</div>';
+      hh += p.ok ? '<div class="rem">' + verb + 'の条件を達成しています</div>' : '<div class="rem">' + (p.over ? '金額の集計期間は終了しました' : 'あと ' + yen(Math.max(0, p.target - p.amount)) + ' で' + verb) + '</div>';
+      if (p.deadline) hh += '<div class="dl">' + jp(p.deadline) + (p.over ? 'で、1年が過ぎました' : 'までに') + '</div>';
+      hh += '<div class="note">' + jp(p.asof) + '時点の金額です（月初に更新）。<br>施術のご利用額、税込。ポイントでの' + verb + 'もできます。</div>';
     } else {
-      hh += '<div class="rem" style="margin-top:6px">金額は月初に更新されます</div>' + (p.deadline ? '<div class="dl">' + jp(p.deadline) + 'までに</div>' : '') + '<div class="note">年間のご利用額が' + yen(p.target) + '（税込）以上、または' + p.need + 'ポイントで更新できます。</div>';
+      hh += '<div class="rem" style="margin-top:6px">金額は月初に更新されます</div>' + (p.deadline ? '<div class="dl">' + jp(p.deadline) + (p.over ? 'で、1年が過ぎました' : 'までに') + '</div>' : '') + '<div class="note">年間のご利用額が' + yen(p.target) + '（税込）以上、または' + p.need + 'ポイントで' + gname + '。</div>';
     }
     pb.innerHTML = hh; pb.hidden = false;
   } else pb.hidden = true;
@@ -382,7 +384,7 @@ function mkPlan(r) {
   var rk = 'dn_trip_' + c.no, rec = sget(rk), start = c.start || '', i;
   if (!fresh && (!c.granted || (rec && rec.day === td) || !canStore())) return null;   // 同じ日に何度も出さない
   var has = function (re) { return msgs.some(function (m) { return re.test(m); }); };
-  var done = has(/^プラチナクラス達成/), welcome = has(/^ファーストクラス達成！(新しいプラチナ|$)/), renew = has(/金額条件で更新しました/);
+  var done = has(/^プラチナクラス達成/), welcome = has(/^ファーストクラス達成！(新しいプラチナ|金額条件|$)/), renew = has(/金額条件で更新しました/);
   var tp = 0; if (c.granted && c.dates) for (i = c.dates.length - 1; i >= 0 && c.dates[i] === td; i--) tp++;   // 今日つくポイント（2倍なら2つ）
   var p = c.plat, unit = p && p.target > 0 ? p.target / need : 0, A = (p && p.amount != null && unit > 0) ? Math.floor(p.amount / unit + 1e-9) : 0;
   var N = Math.min(need, Math.max(P, A)), same = rec && rec.start === start, from, kind = 'hop';
