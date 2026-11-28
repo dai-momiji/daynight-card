@@ -311,9 +311,9 @@ function drawCard(r) {
       hh += '<div class="amt">' + yen(p.amount) + '<small>/ ' + yen(p.target) + '</small></div><div class="bar"><i style="width:' + pct + '%"></i></div>';
       hh += p.ok ? '<div class="rem">' + verb + 'の条件を達成しています</div>' : '<div class="rem">' + (p.over ? '金額の集計期間は終了しました' : 'あと ' + yen(Math.max(0, p.target - p.amount)) + ' で' + verb) + '</div>';
       if (p.deadline) hh += '<div class="dl">' + jp(p.deadline) + (p.over ? 'で、1年が過ぎました' : 'までに') + '</div>';
-      hh += '<div class="note">' + jp(p.asof) + '時点の金額です（月初に更新）。<br>施術のご利用額、税込。ポイントでの' + verb + 'もできます。</div>';
+      hh += '<div class="note">' + jp(p.asof) + '時点の金額です（月初に更新）。<br>施術のご利用額、税込。' + (p.over ? '' : 'ポイントでの' + verb + 'もできます。') + '</div>';
     } else {
-      hh += '<div class="rem" style="margin-top:6px">金額は月初に更新されます</div>' + (p.deadline ? '<div class="dl">' + jp(p.deadline) + (p.over ? 'で、1年が過ぎました' : 'までに') + '</div>' : '') + '<div class="note">年間のご利用額が' + yen(p.target) + '（税込）以上、または' + p.need + 'ポイントで' + gname + '。</div>';
+      hh += '<div class="rem" style="margin-top:6px">金額は月初に更新されます</div>' + (p.deadline ? '<div class="dl">' + jp(p.deadline) + (p.over ? 'で、1年が過ぎました' : 'までに') + '</div>' : '') + '<div class="note">年間のご利用額が' + yen(p.target) + '（税込）以上' + (p.over ? '' : '、または' + p.need + 'ポイント') + 'で' + gname + '。</div>';
     }
     pb.innerHTML = hh; pb.hidden = false;
   } else pb.hidden = true;
