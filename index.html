@@ -118,7 +118,11 @@ details{margin-top:14px}summary{font-size:14px;color:#666;cursor:pointer;padding
 
   <!-- 初回：名前と、新規／紙カード -->
   <div id="landing" hidden>
-    <div class="box">
+    <div class="box" id="noKeyBox" hidden>
+      <h2>はじめまして</h2>
+      <div class="must"><b>次回のご来店時にご登録をお願いします</b>お店のQRコードを読み取っていただくと、<span style="white-space:nowrap">ご登録できます。</span></div>
+    </div>
+    <div class="box" id="regBox">
       <h2>はじめまして</h2>
       <p>お客様カルテをつくります。当てはまる方を選んでお名前を入力してください。</p>
       <div class="choice" id="choice">
@@ -201,7 +205,7 @@ function ymdNow() { var n = new Date(); return n.getFullYear() + '-' + ('0' + (n
 function yen(n) { return '¥' + Number(n || 0).toLocaleString('ja-JP'); }
 function show(id) {
   ['loading', 'landing', 'pend', 'card', 'errBox'].forEach(function (x) { $(x).hidden = x !== id; });
-  var ttl = id === 'landing' ? 'お客様カルテ' : 'ポイントカード';       // 名前を入れる最初の画面だけ「お客様カルテ」
+  var ttl = id === 'landing' && KEY ? 'お客様カルテ' : 'ポイントカード';   // QRから来て名前を入れる最初の画面だけ「お客様カルテ」
   $('ttl').textContent = ttl; document.title = 'Day&Night ' + ttl;
 }
 var qs = new URLSearchParams(location.search);
@@ -235,7 +239,7 @@ function apply(r, fromPoll) {
     show('pend'); var nm = r.name || ''; $('pendTxt').textContent = (nm ? nm + ' 様、' : '') + 'お名前を受け付けました。';
     $('pendOa').href = 'https://line.me/R/oaMessage/' + OA_ID + '/?' + encodeURIComponent('お名前：' + nm);
     poller = setInterval(function () { call({ action: 'card' }).then(function (x) { if (x.state === 'linked') { x.justRegistered = true; apply(x, true); } }).catch(function () { }); }, 5000);
-  } else { show('landing'); }
+  } else { show('landing'); $('regBox').hidden = !KEY; $('noKeyBox').hidden = !!KEY; }   // QRなし（公式LINEのメニューなど）は、名前の入力を出さない。連携コードの欄は残す
 }
 document.addEventListener('visibilitychange', function () { if (!document.hidden && TOKEN && STATE === 'linked') call({ action: 'card' }).then(function (r) { if (r.state === 'linked') { drawCard(r, true); tripCheck(r); } }).catch(function () { }); });
 
