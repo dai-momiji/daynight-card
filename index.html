@@ -299,7 +299,10 @@ function drawCard(r) {
   var kb = $('kw'), k = c.kw;                       // 極トリートメント（更新特典）。権利なしの方には何も出さない
   if (k && k.s === 'avail') {
     kb.className = 'box kw avail';
-    kb.innerHTML = '<div class="kt">更新特典✨</div><div class="kb">このカードの間に１回<br>極にグレードアップできます✨</div><div class="kx">有効期限は１年です</div><div class="ks">ご利用の際には担当とご相談ください。</div><div class="kth">いつもありがとうございます</div>'; kb.hidden = false;
+    var kd = c.plat && c.plat.deadline ? c.plat.deadline : '', kx = '';              // 有効期限は、カードの1ポイント目の日から1年（表示だけ。過ぎても、このカードの間は使える）
+    if (!kd) kx = '有効期限は、次のご来店から１年です';                                // 更新したばかりで、新しいカードにまだポイントが無いとき（次のご来店が1ポイント目）
+    else if (!c.plat.over) kx = '有効期限　' + jp(kd) + 'まで';                      // 期限を過ぎたあとは、日付を出さない
+    kb.innerHTML = '<div class="kt">更新特典✨</div><div class="kb">このカードの間に１回<br>極にグレードアップできます✨</div>' + (kx ? '<div class="kx">' + esc(kx) + '</div>' : '') + '<div class="ks">ご利用の際には担当とご相談ください。</div><div class="kth">いつもありがとうございます</div>'; kb.hidden = false;
   } else if (k && k.s === 'used') {
     kb.className = 'box kw used';
     kb.innerHTML = '<div class="kt">極　ご利用済み</div>' + (k.d ? '<div class="ks">' + esc(jp(k.d)) + 'にご利用いただきました</div>' : '') + '<div class="kth">いつもありがとうございます</div>'; kb.hidden = false;
