@@ -20,8 +20,10 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#ffffff">
 <style>
-html,body{margin:0;height:100%;background:#f3f3f1;overflow:hidden}
-iframe{position:fixed;top:0;left:0;width:100%;height:100%;border:0;background:#f3f3f1}
+/* 上の時計の帯と、下のホームバーの帯は、スタッフ画面の上の帯・下のタブと同じ白にする（灰色だと、すき間に見える）。
+   下は、ホームバーのぶんだけ枠を縮める（枠の中では、この余白が0になり、タブの文字がホームバーに重なるため）。--sab はテスト用に上書きできる */
+html,body{margin:0;height:100%;background:#fff;overflow:hidden}
+iframe{position:fixed;top:0;left:0;width:100%;height:calc(100% - var(--sab, env(safe-area-inset-bottom, 0px)));border:0;background:#f3f3f1}
 </style>
 </head>
 <body>
