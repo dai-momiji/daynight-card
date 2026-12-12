@@ -28,6 +28,23 @@ iframe{position:fixed;top:0;left:0;width:100%;height:calc(100% - var(--sab, env(
 </head>
 <body>
 <iframe id="app" title="ポイントカード" src="https://script.google.com/macros/s/AKfycbxoAz6Q4mZ1rubjTbIkqdMOquyM1wyJ_xPzkIvdAyZQDX6GBYc0j9ceDSbvImycfBfI/exec"></iframe>
+<script>
+/* 合言葉を、この「枠のページ」で覚える。iPhone・iPad は、枠の中（Apps Script）の保存を、アプリを終了すると消すことがあるため。
+   やり取りするのは、このページの枠の中のスタッフ画面だけ。このページが、ほかのサイトの枠の中で開かれているときは、何もしない */
+(function () {
+  var K = 'dn_staff_pin', app = document.getElementById('app'), OK = /^https:\/\/(script\.google\.com|[a-z0-9-]+\.googleusercontent\.com)$/;
+  if (window.top !== window) return;
+  function inside(w) { for (var i = 0; i < 6 && w; i++) { if (w === app.contentWindow) return true; if (w === w.parent) return false; w = w.parent; } return false; }
+  window.addEventListener('message', function (e) {
+    var d = e.data; if (!d || !d.dn || !OK.test(e.origin) || !inside(e.source)) return;
+    try {
+      if (d.dn === 'ask') e.source.postMessage({ dn: 'pin', pin: localStorage.getItem(K) || '' }, e.origin);
+      else if (d.dn === 'keep' && typeof d.pin === 'string' && d.pin) localStorage.setItem(K, d.pin);
+      else if (d.dn === 'drop' && localStorage.getItem(K) === d.pin) localStorage.removeItem(K);
+    } catch (x) { }
+  });
+})();
+</script>
 <noscript>JavaScript を有効にしてください。</noscript>
 </body>
 </html>
