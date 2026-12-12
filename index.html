@@ -15,11 +15,6 @@ h1 small{display:block;font-size:12px;color:#8a8d94;font-weight:500;letter-spaci
 .box{background:#fff;border-radius:18px;padding:18px 16px;box-shadow:0 1px 3px rgba(0,0,0,.06);margin-bottom:12px}
 .box h2{font-size:17px;margin:0 0 6px}
 .box p{margin:6px 0;color:#555;font-size:14px}
-.choice{display:flex;flex-direction:column;gap:10px;margin:14px 0}
-.choice label{display:flex;align-items:center;gap:12px;border:2px solid #e4e4e0;border-radius:14px;padding:14px;font-weight:700;cursor:pointer;font-size:16px}
-.choice input{width:20px;height:20px;accent-color:#1d1f24}
-.choice label small{display:block;font-weight:500;color:#777;font-size:12px}
-.choice label.on{border-color:#1d1f24;background:#fafaf8}
 label.f{display:block;font-size:13px;font-weight:700;color:#666;margin:12px 0 4px}
 input.t{width:100%;padding:14px;border:1.5px solid #ddd;border-radius:12px;font-size:18px;background:#fff}
 input.t:focus{outline:none;border-color:#1d1f24}
@@ -116,20 +111,14 @@ details{margin-top:14px}summary{font-size:14px;color:#666;cursor:pointer;padding
 
   <div id="loading" class="spin">読み込み中…</div>
 
-  <!-- 初回：名前と、新規／紙カード -->
+  <!-- 初回：お名前だけ（新規／紙カードの区別は、スタッフが受付で確かめる） -->
   <div id="landing" hidden>
     <div class="box" id="noKeyBox" hidden>
       <div class="must" style="margin:0"><b>次回のご来店時にご登録をお願いします</b>お店のQRコードを読み取っていただくと、<span style="white-space:nowrap">ご登録できます。</span></div>
     </div>
     <div class="box" id="regBox">
-      <h2>はじめまして</h2>
-      <p>お客様カルテをつくります。当てはまる方を選んでお名前を入力してください。</p>
-      <div class="choice" id="choice">
-        <label><input type="radio" name="kind" value="new"><span>はじめてのご来店<small>これから新しくつくります</small></span></label>
-        <label><input type="radio" name="kind" value="paper"><span>紙のポイントカードをお持ちの方<small>いまのポイントを引き継ぎます</small></span></label>
-      </div>
-      <label class="f" for="nm">お名前（フルネーム）</label>
-      <input id="nm" class="t" placeholder="例 山田 花子" autocomplete="name">
+      <p>お名前をフルネームでご入力ください。</p>
+      <input id="nm" class="t" placeholder="例 山田 花子" autocomplete="name" aria-label="お名前（フルネーム）">
       <button id="go" class="btn">つづける</button>
       <div id="landErr" class="err"></div>
     </div>
@@ -236,21 +225,18 @@ function apply(r, fromPoll) {
   if (r.state === 'linked') { drawCard(r, fromPoll); show('card'); tripCheck(r); }
   else if (r.state === 'pending') {
     show('pend'); var nm = r.name || ''; $('pendTxt').textContent = (nm ? nm + ' 様、' : '') + 'お名前を受け付けました。';
-    $('pendOa').href = 'https://line.me/R/oaMessage/' + OA_ID + '/?' + encodeURIComponent('お名前：' + nm);
+    $('pendOa').href = 'https://line.me/R/oaMessage/' + OA_ID + '/?' + encodeURIComponent(nm);
     poller = setInterval(function () { call({ action: 'card' }).then(function (x) { if (x.state === 'linked') { x.justRegistered = true; apply(x, true); } }).catch(function () { }); }, 5000);
   } else { show('landing'); $('regBox').hidden = !KEY; $('noKeyBox').hidden = !!KEY; }   // QRなし（公式LINEのメニューなど）は、名前の入力を出さない。連携コードの欄は残す
 }
 document.addEventListener('visibilitychange', function () { if (!document.hidden && TOKEN && STATE === 'linked') call({ action: 'card' }).then(function (r) { if (r.state === 'linked') { drawCard(r, true); tripCheck(r); } }).catch(function () { }); });
 
 /* ---------- 初回の入力 ---------- */
-var kind = '';
-$('choice').onchange = function (e) { kind = e.target.value; Array.prototype.forEach.call($('choice').children, function (l) { l.classList.toggle('on', l.querySelector('input').checked); }); };
 $('go').onclick = function () {
   $('landErr').textContent = ''; var name = $('nm').value.trim();
-  if (!kind) { $('landErr').textContent = '「はじめて」か「紙のカードあり」を選んでください'; return; }
   if (!name) { $('landErr').textContent = 'お名前を入力してください'; return; }
   var b = this; b.disabled = true;
-  call({ action: 'enroll', name: name, type: kind, key: KEY, store: STORE }).then(apply).catch(function (e) { $('landErr').textContent = e.message; }).then(function () { b.disabled = false; });
+  call({ action: 'enroll', name: name, key: KEY, store: STORE }).then(apply).catch(function (e) { $('landErr').textContent = e.message; }).then(function () { b.disabled = false; });
 };
 $('codeGo').onclick = function () {
   $('codeErr').textContent = ''; var b = this; b.disabled = true;
