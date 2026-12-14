@@ -29,6 +29,9 @@ details{margin-top:14px}summary{font-size:14px;color:#666;cursor:pointer;padding
 .banner{border-radius:14px;padding:12px 14px;margin-bottom:12px;font-weight:700;font-size:15px}
 .banner.ok{background:#e6f6ec;color:#0b6b3a}.banner.gift{background:#fde8f1;color:#a21c57}.banner.up{background:#fff3d6;color:#7a5200}.banner.plain{background:#eceae6;color:#555}
 .banner div+div{margin-top:4px}
+/* 特典のご案内（全員に出す） */
+.perk{margin:22px 0 20px}.perk h2{font-size:15px;margin:0 0 12px;text-align:center;letter-spacing:.04em}
+.perk img{display:block;width:100%;height:auto;filter:drop-shadow(0 4px 9px rgba(0,0,0,.26))}.perk img+img{margin-top:14px}
 /* カード */
 .cv{position:relative;width:100%;aspect-ratio:1005/591;border-radius:12px;overflow:hidden;background:#ddd;box-shadow:0 4px 14px rgba(0,0,0,.18);--u:3.5px}
 .cv img{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -50,9 +53,9 @@ details{margin-top:14px}summary{font-size:14px;color:#666;cursor:pointer;padding
 .kw.used{background:#efeeea;border:1.5px solid #dcdad4;color:#6b6e75;box-shadow:none}
 .kw.used .kt{font-size:18px;color:#55585f}.kw.used .ks{color:#8a8d94}
 .plat{margin-top:12px}
-.plat .lbl{font-size:13px;color:#777}.plat .amt{font-size:34px;font-weight:800;letter-spacing:-.01em}.plat .amt small{font-size:14px;color:#888;font-weight:600;margin-left:4px}
+.plat .lbl{font-size:13px;color:#777}.plat .amt{font-size:18px;font-weight:700;margin-top:4px}
 .bar{height:10px;background:#ececec;border-radius:6px;overflow:hidden;margin:8px 0 10px}.bar i{display:block;height:100%;background:linear-gradient(90deg,#9aa1ab,#5c6470)}
-.plat .rem{font-size:20px;font-weight:800}.plat .dl{font-size:16px;font-weight:600;margin-top:2px}.plat .note{font-size:12px;color:#8a8d94;margin-top:8px;line-height:1.6}
+.plat .rem{font-size:20px;font-weight:800}.plat .dl{font-size:16px;font-weight:600;margin-top:2px}.plat .dl.top{font-size:26px;font-weight:800;letter-spacing:-.01em;margin-top:2px}.plat .note{font-size:12px;color:#8a8d94;margin-top:8px;line-height:1.6}
 .spin{text-align:center;padding:60px 0;color:#888}
 /* ===== プラチナの旅の演出（CSSとSVGだけ。画像・動画は使わない） ===== */
 #fly{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));background:linear-gradient(175deg,var(--s1),var(--s2));color:#fff;opacity:0;transition:opacity .5s;overflow:hidden;cursor:pointer;-webkit-user-select:none;user-select:none}
@@ -151,6 +154,11 @@ details{margin-top:14px}summary{font-size:14px;color:#666;cursor:pointer;padding
     <div class="res" id="res"></div>
     <div class="box kw" id="kw" hidden></div>
     <div class="box plat" id="plat" hidden></div>
+    <section class="perk" id="perk">
+      <h2>プラチナ・ファーストクラスの特典</h2>
+      <img src="perk_platinum.webp?v=1" width="942" height="423" loading="lazy" alt="プラチナクラスの特典：First/Platinum限定ドリンク、シークレットスイーツ、商品10%OFF、豪華選べるプレゼント、周年くじ引き2回特典。プラチナ更新特典：年一回 極トリートメントランクアップサービス" onerror="this.style.display='none'">
+      <img src="perk_first.webp?v=1" width="961" height="419" loading="lazy" alt="ファーストクラスの特典：First/Platinum限定ドリンク、商品10%OFF、豪華選べるプレゼント、周年くじ引き2回特典" onerror="this.style.display='none'">
+    </section>
     <a id="oaBtn" class="btn sub" href="https://line.me/R/ti/p/@dn2011">公式LINEのトークを開く</a>
   </div>
 
@@ -288,10 +296,10 @@ function drawCard(r) {
   var kb = $('kw'), k = c.kw;                       // 極トリートメント（更新特典）。権利なしの方には何も出さない
   if (k && k.s === 'avail') {
     kb.className = 'box kw avail';
-    var kd = c.plat && c.plat.deadline ? c.plat.deadline : '', kx = '';              // 有効期限は、カードの1ポイント目の日から1年（表示だけ。過ぎても、このカードの間は使える）
+    var kd = k.dl || (c.plat && c.plat.deadline) || '', kx = '';              // 有効期限は、極が付いたカードの1ポイント目の日から1年（表示だけ。過ぎても使える）。k.dl＝いまのカードの期限とちがう時だけ届く
     if (!kd) kx = '有効期限は、次のご来店から１年です';                                // 更新したばかりで、新しいカードにまだポイントが無いとき（次のご来店が1ポイント目）
-    else if (!c.plat.over) kx = '有効期限　' + jp(kd) + 'まで';                      // 期限を過ぎたあとは、日付を出さない
-    kb.innerHTML = '<div class="kt">更新特典✨</div><div class="kb">このカードの間に１回<br>極にグレードアップできます✨</div>' + (kx ? '<div class="kx">' + esc(kx) + '</div>' : '') + '<div class="ks">ご利用の際には担当とご相談ください。</div><div class="kth">いつもありがとうございます</div>'; kb.hidden = false;
+    else if (!(k.dl ? k.over : c.plat.over)) kx = '有効期限　' + jp(kd) + 'まで';                      // 期限を過ぎたあとは、日付を出さない
+    kb.innerHTML = '<div class="kt">更新特典✨</div><div class="kb">１回、極に<br>ランクアップできます✨</div>' + (kx ? '<div class="kx">' + esc(kx) + '</div>' : '') + '<div class="ks">ご利用の際には担当とご相談ください。</div><div class="kth">いつもありがとうございます</div>'; kb.hidden = false;
   } else if (k && k.s === 'used') {
     kb.className = 'box kw used';
     kb.innerHTML = '<div class="kt">極　ご利用済み</div>' + (k.d ? '<div class="ks">' + esc(jp(k.d)) + 'にご利用いただきました</div>' : '') + '<div class="kth">いつもありがとうございます</div>'; kb.hidden = false;
@@ -301,9 +309,9 @@ function drawCard(r) {
     var verb = isF ? '昇格' : '更新', gname = isF ? 'プラチナクラスになれます' : '更新できます';
     var pct = p.amount != null ? Math.min(100, Math.round(p.amount / p.target * 100)) : 0, hh = '<div class="lbl">プラチナ' + verb + 'まで</div>';
     if (p.amount != null) {
-      hh += '<div class="amt">' + yen(p.amount) + '<small>/ ' + yen(p.target) + '</small></div><div class="bar"><i style="width:' + pct + '%"></i></div>';
-      hh += p.ok ? '<div class="rem">' + verb + 'の条件を達成しています</div>' : '<div class="rem">' + (p.over ? '金額の集計期間は終了しました' : 'あと ' + yen(Math.max(0, p.target - p.amount)) + ' で' + verb) + '</div>';
-      if (p.deadline) hh += '<div class="dl">' + jp(p.deadline) + (p.over ? 'で、1年が過ぎました' : 'までに') + '</div>';
+      var bar = '<div class="bar"><i style="width:' + pct + '%"></i></div>';                                                     // 期限を上に大きく、その下に「残りいくら」を小さめに（使った金額は出さない）
+      hh += p.ok ? bar + '<div class="rem">' + verb + 'の条件を達成しています</div>' : p.over ? bar + '<div class="rem">金額の集計期間は終了しました</div>' : (p.deadline ? '<div class="dl top">' + jp(p.deadline) + 'までに</div>' : '') + '<div class="amt">あと ' + yen(Math.max(0, p.target - p.amount)) + '</div>' + bar;
+      if (p.deadline && (p.ok || p.over)) hh += '<div class="dl">' + jp(p.deadline) + (p.over ? 'で、1年が過ぎました' : 'までに') + '</div>';
       hh += '<div class="note">' + jp(p.asof) + '時点の金額です（月初に更新）。<br>施術のご利用額、税込。' + (p.over ? '' : 'ポイントでの' + verb + 'もできます。') + '</div>';
     } else {
       hh += '<div class="rem" style="margin-top:6px">金額は月初に更新されます</div>' + (p.deadline ? '<div class="dl">' + jp(p.deadline) + (p.over ? 'で、1年が過ぎました' : 'までに') + '</div>' : '') + '<div class="note">年間のご利用額が' + yen(p.target) + '（税込）以上' + (p.over ? '' : '、または' + p.need + 'ポイント') + 'で' + gname + '。</div>';
