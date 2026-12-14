@@ -291,7 +291,7 @@ function drawCard(r) {
   if (c.rank === 'エコノミー' && c.gifts) { var ng = c.gifts.filter(function (x) { return x > c.pt; })[0]; if (ng && ng < c.need) nx += '（あと' + (ng - c.pt) + 'ptでプレゼント）'; }
   $('nx').textContent = nx;
   var rsv = '';                                     // 次回のご予約: 予約日が今日以降なら、いつでも日付を出す（2倍の対象なら、その一言も）
-  if (c.res && (c.resUp != null ? c.resUp : c.res >= ymdNow())) rsv = '<div>次回のご予約　' + jpw(c.res) + '</div>' + (c.willDouble ? '<div class="rs2">ご予約日までのご来店で、ポイント2倍</div>' : '');
+  if (c.res && (c.resUp != null ? c.resUp : c.res >= ymdNow())) rsv = '<div>次回のご予約　' + jpw(c.res) + (c.resT ? '　' + esc(String(c.resT).replace(/^0/, '')) : '') + '</div>' + (c.willDouble ? '<div class="rs2">ポイント2倍</div>' : '');
   $('res').innerHTML = rsv;
   var kb = $('kw'), k = c.kw;                       // 極トリートメント（更新特典）。権利なしの方には何も出さない
   if (k && k.s === 'avail') {
