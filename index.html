@@ -4,7 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Day&Night ポイントカード</title>
-<script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+<!-- LINEの道具は、画面を出すのを止めないように、あとから読む（読み終わるまで、起動は待つ）。サーバーとは、先につなぎ始めておく -->
+<script id="liffSdk" async src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+<link rel="preconnect" href="https://script.google.com" crossorigin>
+<link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:#f4f3f1;color:#1d1f24;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;font-size:16px;line-height:1.55}
@@ -29,6 +32,7 @@ details{margin-top:14px}summary{font-size:14px;color:#666;cursor:pointer;padding
 .banner{border-radius:14px;padding:12px 14px;margin-bottom:12px;font-weight:700;font-size:15px}
 .banner.ok{background:#e6f6ec;color:#0b6b3a}.banner.gift{background:#fde8f1;color:#a21c57}.banner.up{background:#fff3d6;color:#7a5200}.banner.plain{background:#eceae6;color:#555}
 .banner div+div{margin-top:4px}
+.wait{border-radius:14px;padding:12px 14px;margin-bottom:12px;font-weight:700;font-size:15px;background:#eceae6;color:#555;animation:wt 1.2s ease-in-out infinite alternate}@keyframes wt{from{opacity:1}to{opacity:.55}}
 /* 特典のご案内（全員に出す） */
 .perk{margin:22px 0 20px}.perk h2{font-size:15px;margin:0 0 12px;text-align:center;letter-spacing:.04em}
 .perk img{display:block;width:100%;height:auto;filter:drop-shadow(0 4px 9px rgba(0,0,0,.26))}.perk img+img{margin-top:14px}
@@ -148,6 +152,7 @@ details{margin-top:14px}summary{font-size:14px;color:#666;cursor:pointer;padding
 
   <!-- カード -->
   <div id="card" hidden>
+    <div id="wait" class="wait" hidden></div>
     <div id="banner"></div>
     <div class="cv" id="cv"><img id="cimg" alt=""><div id="ov"></div></div>
     <div class="info"><span class="pt" id="pt"></span><span class="nx" id="nx"></span></div>
@@ -172,22 +177,22 @@ details{margin-top:14px}summary{font-size:14px;color:#666;cursor:pointer;padding
 var EXEC_URL = 'https://script.google.com/macros/s/AKfycbxoAz6Q4mZ1rubjTbIkqdMOquyM1wyJ_xPzkIvdAyZQDX6GBYc0j9ceDSbvImycfBfI/exec';
 var LIFF_ID = '2012831074-StuSecSS';
 var OA_URL = 'https://line.me/R/ti/p/@dn2011', OA_ID = '@dn2011';
-var IMG_VER = '6';
+var IMG_VER = '7';
 /* ============================================================= */
 
 /* カードの絵ごとの「丸の位置」: [中心x%, 中心y%, 幅%, 高さ%, 枠(プレゼント)か] — 左上のポイントから順番 */
 var C = function (x, y, w, h) { return [x, y, w, h, 0]; }, F = function (x, y, w, h) { return [x, y, w, h, 1]; };
 var GEO = {
-  'エコノミー': { img: 'card_eco.png', ar: '1005/591', ty: 90.3, tc: '#111', n: [9.6, 52], o: [68.6, 88.4], s: [
+  'エコノミー': { img: 'card_eco.webp', ar: '1005/591', ty: 90.3, tc: '#111', n: [9.6, 52], o: [68.6, 88.4], s: [
     C(37.35, 22.18, 11.34, 19.28), C(49.03, 22.17, 11.34, 19.28), C(60.18, 22.17, 11.34, 19.29), C(71.94, 22.17, 11.34, 19.28), F(84.63, 22.08, 9.63, 16.38),
     C(37.35, 43.75, 11.35, 19.31), C(49.03, 43.75, 11.36, 19.32), C(60.19, 43.75, 11.35, 19.31), C(71.94, 43.76, 11.34, 19.28), F(84.53, 43.57, 9.63, 16.38)] },
-  'ビジネス': { img: 'card_biz.png', ar: '1005/591', ty: 90.3, tc: '#111', n: [9.6, 52], o: [68.6, 88.4], s: [
+  'ビジネス': { img: 'card_biz.webp', ar: '1005/591', ty: 90.3, tc: '#111', n: [9.6, 52], o: [68.6, 88.4], s: [
     C(37.35, 22.17, 11.36, 19.32), C(49.03, 22.17, 11.36, 19.32), C(60.19, 22.18, 11.37, 19.33), C(71.94, 22.16, 11.35, 19.3), C(82.97, 22.4, 11.37, 19.34),
     C(37.35, 43.74, 11.37, 19.33), C(49.02, 43.75, 11.37, 19.34), C(60.18, 43.74, 11.35, 19.31), C(71.92, 43.75, 11.36, 19.31), F(84.58, 43.65, 9.55, 16.51)] },
-  'ファースト': { img: 'card_first.png', ar: '1005/591', ty: 90.3, tc: '#111', n: [9.9, 54], o: [71, 88.1], s: [
+  'ファースト': { img: 'card_first.webp', ar: '1005/591', ty: 90.3, tc: '#111', n: [9.9, 54], o: [71, 88.1], s: [
     C(39.56, 16.3, 12.14, 20.65), C(51.44, 16.29, 12.14, 20.64), C(63.97, 16.29, 12.14, 20.64), C(75.89, 16.55, 12.15, 20.66), C(88.45, 17.27, 12.14, 20.64),
     C(39.56, 39.29, 12.15, 20.66), C(51.45, 39.29, 12.14, 20.64), C(63.96, 39.28, 12.14, 20.64), C(75.89, 39.93, 12.13, 20.63), F(88.61, 40.36, 10.35, 18)] },
-  'プラチナ': { img: 'card_platinum.png', ar: '1005/591', ty: 86.9, tc: '#f4f4f4', n: [9.7, 47.6], o: [66.6, 91.8], s: [
+  'プラチナ': { img: 'card_platinum.webp', ar: '1005/591', ty: 86.9, tc: '#f4f4f4', n: [9.7, 47.6], o: [66.6, 91.8], s: [
     C(31.28, 19.61, 10.72, 18.23), C(43.19, 19.62, 10.71, 18.21), C(55.07, 19.62, 10.69, 18.18), C(66.97, 19.62, 10.7, 18.2), C(78.85, 19.62, 10.68, 18.16), C(90.75, 19.62, 10.71, 18.21),
     C(31.35, 39.79, 10.71, 18.22), C(43.25, 39.8, 10.69, 18.17), C(55.13, 39.81, 10.69, 18.17), C(67.03, 39.8, 10.67, 18.15), C(78.91, 39.81, 10.69, 18.18), F(91.19, 40.1, 9.63, 16.24)] }
 };
@@ -208,28 +213,48 @@ var qs = new URLSearchParams(location.search);
 var KEY = qs.get('e') || '', STORE = qs.get('s') || '';
 // LIFFのURLに付けた値は、ログイン後に liff.state に入ることがある
 try { var ls = qs.get('liff.state'); if (ls && !KEY) { var q2 = new URLSearchParams(ls.replace(/^\/?\??/, '')); KEY = q2.get('e') || ''; STORE = q2.get('s') || STORE; } } catch (e) { }
-var TOKEN = '', STATE = null, poller = null, LAST = null;
+var TOKEN = '', STATE = null, poller = null, LAST = null, SUB = '';
+
+/* 前回のカードを、お客様のスマホに覚えておく（サーバーの返事を待つあいだに、先に出すため）。
+ *   LINEのアカウントごとに分ける（同じスマホで別のLINEに切り替えても、ほかの方のカードは出さない）。今日のポイントは、サーバーの返事で付く */
+var LK = 'dn_last';
+function lastGet(sub) { try { var x = JSON.parse(localStorage.getItem(LK) || 'null'); return x && sub && x.sub === sub && x.r && x.r.card ? x.r : null; } catch (e) { return null; } }
+function lastPut(r) { try { if (!SUB) return; if (r && r.state === 'linked' && r.card) localStorage.setItem(LK, JSON.stringify({ sub: SUB, r: { state: 'linked', card: r.card } })); else if (r && r.state) localStorage.removeItem(LK); } catch (e) { } }
+function lastRank() { try { var x = JSON.parse(localStorage.getItem(LK) || 'null'); return x && x.r && x.r.card ? x.r.card.rank : ''; } catch (e) { return ''; } }
+/* カードの絵は、サーバーを待つあいだに読んでおく（前回のランクが分かれば、その1枚。分からなければ4枚） */
+(function () { var rk = lastRank(); Object.keys(GEO).forEach(function (k) { if (!rk || k === rk) { var i = new Image(); i.src = GEO[k].img + '?v=' + IMG_VER; } }); })();
+function sdkReady() {
+  return new Promise(function (ok, ng) {
+    if (window.liff && liff.init) return ok();
+    var s = $('liffSdk'), t = setTimeout(function () { ng(new Error('LINEの読み込みに時間がかかっています。電波の良い所で、もう一度開いてください')); }, 20000);
+    var go = function () { clearTimeout(t); window.liff && liff.init ? ok() : ng(new Error('LINEの読み込みに失敗しました。もう一度開いてください')); };
+    if (!s) return go(); s.addEventListener('load', go); s.addEventListener('error', go);
+  });
+}
 
 function call(payload) {
   payload.idToken = TOKEN;
   return fetch(EXEC_URL, { method: 'POST', body: JSON.stringify(payload) }).then(function (r) { return r.json(); }).then(function (j) { if (j.error) throw new Error(j.error); return j; });
 }
-function fail(msg) { show('errBox'); $('errTxt').textContent = msg; }
+function fail(msg) { $('wait').hidden = true; show('errBox'); $('errTxt').textContent = msg; }
 
 /* ---------- 起動 ---------- */
 function boot() {
   show('loading');
-  liff.init({ liffId: LIFF_ID }).then(function () {
+  sdkReady().then(function () { return liff.init({ liffId: LIFF_ID }); }).then(function () {
     if (!liff.isLoggedIn()) { liff.login({ redirectUri: location.href }); return; }
     TOKEN = liff.getIDToken();
     if (!TOKEN) { liff.login({ redirectUri: location.href }); return; }
+    try { SUB = (liff.getDecodedIDToken && (liff.getDecodedIDToken() || {}).sub) || ''; } catch (e) { SUB = ''; }
+    var pre = lastGet(SUB);                                   // 前回のカードを先に出す（演出・お知らせは、返事が来てから）
+    if (pre && STATE === null) { drawCard(pre); $('banner').innerHTML = ''; $('wait').textContent = KEY ? '今日のポイントをつけています…' : '最新のカードを読み込んでいます…'; $('wait').hidden = false; show('card'); }
     return KEY ? call({ action: 'entry', key: KEY, store: STORE }) : call({ action: 'card' });
   }).then(function (r) { if (r) apply(r); }).catch(function (e) { fail(e.message || String(e)); });
 }
 $('retry').onclick = boot;
 
 function apply(r, fromPoll) {
-  STATE = r.state; clearInterval(poller);
+  STATE = r.state; clearInterval(poller); $('wait').hidden = true; lastPut(r);
   if (r.state === 'linked') { drawCard(r, fromPoll); show('card'); tripCheck(r); }
   else if (r.state === 'pending') {
     show('pend'); var nm = r.name || ''; $('pendTxt').textContent = (nm ? nm + ' 様、' : '') + 'お名前を受け付けました。';
@@ -237,7 +262,7 @@ function apply(r, fromPoll) {
     poller = setInterval(function () { call({ action: 'card' }).then(function (x) { if (x.state === 'linked') { x.justRegistered = true; apply(x, true); } }).catch(function () { }); }, 5000);
   } else { show('landing'); $('regBox').hidden = !KEY; $('noKeyBox').hidden = !!KEY; }   // QRなし（公式LINEのメニューなど）は、名前の入力を出さない。連携コードの欄は残す
 }
-document.addEventListener('visibilitychange', function () { if (!document.hidden && TOKEN && STATE === 'linked') call({ action: 'card' }).then(function (r) { if (r.state === 'linked') { drawCard(r, true); tripCheck(r); } }).catch(function () { }); });
+document.addEventListener('visibilitychange', function () { if (!document.hidden && TOKEN && STATE === 'linked') call({ action: 'card' }).then(function (r) { if (r.state === 'linked') { lastPut(r); drawCard(r, true); tripCheck(r); } }).catch(function () { }); });
 
 /* ---------- 初回の入力 ---------- */
 $('go').onclick = function () {
@@ -272,7 +297,7 @@ function drawCard(r) {
   var c = r.card, g = GEO[c.rank] || GEO['エコノミー'];
   banner(r); LAST = r;
   var cv = $('cv'), img = $('cimg');
-  img.onerror = function () { img.style.display = 'none'; }; img.style.display = '';
+  img.onerror = function () { if (/\.webp\?/.test(img.src)) { img.src = g.img.replace(/\.webp$/, '.png') + '?v=' + IMG_VER; return; } img.style.display = 'none'; }; img.style.display = '';   // 軽いWebPが出せない古い端末は、前のPNGで出す
   img.src = g.img + '?v=' + IMG_VER; cv.style.aspectRatio = g.ar;
   var h = '', i;
   for (i = 0; i < c.pt && i < g.s.length; i++) {
