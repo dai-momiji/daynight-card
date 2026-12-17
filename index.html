@@ -109,6 +109,50 @@ details{margin-top:14px}summary{font-size:14px;color:#666;cursor:pointer;padding
 #fly .msg.in{opacity:1}#fly .sb.in{opacity:1}
 #fly .sk{margin-top:18px;border:1.5px solid rgba(255,255,255,.7);background:rgba(255,255,255,.12);color:#fff;border-radius:999px;padding:9px 24px;font-size:14px;font-weight:700;opacity:0;transition:opacity .5s;cursor:pointer}
 #fly .sk.in{opacity:1}
+/* プラチナのメタルカードの演出（B案）：本物のカードの絵が浮かび、傾いて光が流れ、今日の丸が金の刻印のように押される */
+#mc{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:max(16px,env(safe-area-inset-top)) 18px max(40px,env(safe-area-inset-bottom));background:radial-gradient(90% 55% at 50% 30%,#3b3f48 0%,#1b1d23 45%,#08090b 100%);color:#eceef2;opacity:0;transition:opacity .35s;cursor:pointer;-webkit-user-select:none;user-select:none;overflow:hidden}
+#mc.on{opacity:1}
+#mc .du{position:absolute;inset:0;pointer-events:none}
+#mc .du i{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff;opacity:.3;animation:mcTw 2.6s ease-in-out infinite alternate}
+@keyframes mcTw{to{opacity:.85}}
+#mc .pp{position:relative;width:100%;max-width:380px;perspective:1100px}
+#mc .cd{position:relative;width:100%;border-radius:12px;overflow:hidden;background:#9aa0a8;opacity:0;will-change:transform,opacity;box-shadow:0 22px 40px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.18)}
+#mc .cd img{position:absolute;inset:0;width:100%;height:100%;display:block}
+#mc .cd.up{animation:mcUp .8s cubic-bezier(.2,.8,.2,1) forwards}
+#mc .cd.tilt{opacity:1;animation:mcTilt .95s ease-in-out forwards}
+#mc .cd.flat{opacity:1;animation:mcFlat .45s ease-out forwards}
+#mc .cd.flip{opacity:1;animation:mcFlip .7s ease-in-out forwards}
+#mc .cd.still{opacity:1}
+@keyframes mcUp{0%{transform:translateY(130px) rotateX(38deg) scale(.82);opacity:0}55%{opacity:1}100%{transform:rotateX(12deg) rotateY(-16deg);opacity:1}}
+@keyframes mcTilt{from{transform:rotateX(12deg) rotateY(-16deg)}to{transform:rotateX(5deg) rotateY(13deg)}}
+@keyframes mcFlat{from{transform:rotateX(5deg) rotateY(13deg)}to{transform:none}}
+@keyframes mcFlip{0%{transform:none}50%{transform:rotateY(90deg) scale(.96)}100%{transform:none}}
+#mc .gl{position:absolute;inset:-30%;background:linear-gradient(112deg,transparent 42%,rgba(255,255,255,.62) 50%,transparent 58%);transform:translateX(-75%);pointer-events:none}
+#mc .cd.tilt .gl{animation:mcGl .95s ease-in-out forwards}
+#mc .cd.flip .gl{animation:mcGl .7s .3s ease-in-out forwards}
+@keyframes mcGl{to{transform:translateX(75%)}}
+#mc .sh{width:70%;height:18px;margin-top:14px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.6),transparent)}
+#mc .cell{overflow:hidden}
+#mc .cell.nw{opacity:0}
+#mc .cell.nw.go{animation:mcPr .38s cubic-bezier(.2,.8,.3,1.25) forwards}
+@keyframes mcPr{0%{opacity:0;transform:translate(-50%,-50%) scale(3.2)}65%{opacity:1;transform:translate(-50%,-50%) scale(.9)}100%{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+#mc .cell.nw.go:after{content:"";position:absolute;inset:-30%;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.85) 50%,transparent 60%);transform:translateX(-90%);animation:mcGl .6s .4s ease-in-out forwards}
+#mc .ha{position:absolute;transform:translate(-50%,-50%) scale(.6);border-radius:50%;border:2px solid #fff1c4;opacity:0;pointer-events:none}
+#mc .ha.go{animation:mcHa .7s ease-out forwards}
+@keyframes mcHa{0%{opacity:.95;transform:translate(-50%,-50%) scale(.7)}100%{opacity:0;transform:translate(-50%,-50%) scale(2.3)}}
+#mc .ms{width:100%;max-width:360px;text-align:center;margin-top:6px;opacity:0;transform:translateY(12px);transition:opacity .5s,transform .5s}
+#mc .ms.in{opacity:1;transform:none}
+#mc .tg{margin:0;font:600 14px/1.2 Georgia,"Times New Roman",serif;letter-spacing:.14em;color:#d9b86c}
+#mc h2{margin:6px 0;font:700 clamp(22px,7vw,28px)/1.3 "Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;color:#fff;letter-spacing:.04em}
+#mc .sb{margin:0;color:#dfe3ea;font-size:15px;line-height:1.6}
+#mc .kc{display:inline-block;margin-top:10px;padding:6px 14px;border-radius:999px;border:1px solid rgba(217,184,108,.6);color:#f3dfa6;font-size:14px;font-weight:700}
+#mc .ty{margin:12px 0 0;color:#f3dfa6;font:600 15px/1.5 "Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;text-wrap:balance}
+#mc .gr{margin:2px 0 0;color:#a9afba;font-size:13px}
+#mc .fx{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#mc .sp{position:absolute;width:7px;height:7px;margin:-3.5px 0 0 -3.5px;background:linear-gradient(135deg,#fff6d2,#d9b05a);transform:rotate(45deg) scale(.3);animation:mcSp .8s ease-out forwards}
+@keyframes mcSp{to{transform:translate(var(--dx),var(--dy)) rotate(225deg) scale(1);opacity:0}}
+#mc .hn{position:absolute;left:0;right:0;bottom:max(12px,env(safe-area-inset-bottom));margin:0;text-align:center;font-size:13px;color:rgba(236,238,242,.55);pointer-events:none}
+@media (prefers-reduced-motion:reduce){#mc,#mc *,#mc *:after{transition:none!important;animation:none!important}#mc .cd,#mc .ms{opacity:1;transform:none}#mc .cell.nw{opacity:1}#mc .ha,#mc .sp,#mc .gl,#mc .du{display:none}}
 @media (prefers-reduced-motion:reduce){#fly{transition:none}#fly .fx{display:none}#fly .bp{opacity:1;transform:none;animation:none!important}#fly .go .pm{animation:none;transform:translateX(var(--w))}#fly .go .pl{animation:none;transform:rotate(90deg)}#fly .go .st{animation:none;opacity:.95;transform:rotate(-14deg)}#fly .tr *{animation:none!important}#fly .msg,#fly .sb,#fly .sk{transition:none}}
 </style>
 </head>
@@ -254,15 +298,16 @@ function boot() {
 $('retry').onclick = boot;
 
 function apply(r, fromPoll) {
+  var prev = LAST;                                    // ひとつ前に出していたカード（12ptで継続したときの、満タンのカードの絵に使う）
   STATE = r.state; clearInterval(poller); $('wait').hidden = true; lastPut(r);
-  if (r.state === 'linked') { drawCard(r, fromPoll); show('card'); tripCheck(r); }
+  if (r.state === 'linked') { drawCard(r, fromPoll); show('card'); tripCheck(r, prev); }
   else if (r.state === 'pending') {
     show('pend'); var nm = r.name || ''; $('pendTxt').textContent = (nm ? nm + ' 様、' : '') + 'お名前を受け付けました。';
     $('pendOa').href = 'https://line.me/R/oaMessage/' + OA_ID + '/?' + encodeURIComponent(nm);
     poller = setInterval(function () { call({ action: 'card' }).then(function (x) { if (x.state === 'linked') { x.justRegistered = true; apply(x, true); } }).catch(function () { }); }, 5000);
   } else { show('landing'); $('regBox').hidden = !KEY; $('noKeyBox').hidden = !!KEY; }   // QRなし（公式LINEのメニューなど）は、名前の入力を出さない。連携コードの欄は残す
 }
-document.addEventListener('visibilitychange', function () { if (!document.hidden && TOKEN && STATE === 'linked') call({ action: 'card' }).then(function (r) { if (r.state === 'linked') { lastPut(r); drawCard(r, true); tripCheck(r); } }).catch(function () { }); });
+document.addEventListener('visibilitychange', function () { if (!document.hidden && TOKEN && STATE === 'linked') call({ action: 'card' }).then(function (r) { if (r.state === 'linked') { var prev = LAST; lastPut(r); drawCard(r, true); tripCheck(r, prev); } }).catch(function () { }); });
 
 /* ---------- 初回の入力 ---------- */
 $('go').onclick = function () {
@@ -471,8 +516,128 @@ function runTrip(p) {
   if (reduce) { i = last; hop(); } else at(hop, 450);
   return el;
 }
+/* ===================================================================
+ * プラチナのメタルカードの演出（B案。ポイントが付いた直後に、3秒ほど）
+ *  ・本物のプラチナのカードが浮かび、傾いて光が流れ、今日の丸が金の刻印のように押される
+ *  ・カードの絵は、下のカードと同じもの（新しく読み込まない）。絵がまだ届いていなければ少し待ち、間に合わなければ出さない
+ *  ・プラチナの方だけ・同じ日に1回。押すとすぐ閉じる。見せるだけで、ポイントのルールには一切さわらない
+ * =================================================================== */
+var METAL_ON = true;                                // メタルカードの演出のスイッチ。止めるときは false にする（?metal=… の見た目確認は、このスイッチに関係なく開ける）
+function mcPlan(r, prev, noRec) {                   // 出すか・何を出すかを決める（計算だけ・画面はさわらない）
+  var c = r && r.card; if (!c || c.rank !== 'プラチナ' || !(c.need > 0)) return null;
+  var td = c.last || '', msgs = r.msgs || [], fresh = r.granted === true || r.justRegistered === true, rk = 'dn_mc_' + c.no, rec = noRec ? null : sget(rk), i;
+  if (!fresh && (!c.granted || (rec && rec.day === td) || !canStore())) return null;   // 同じ日に何度も出さない
+  var has = function (re) { return msgs.some(function (m) { return re.test(m); }); };
+  var pt = Math.min(c.pt || 0, c.need), dates = (c.dates || []).slice(0, pt), tp = 0;
+  if (c.granted) for (i = dates.length - 1; i >= 0 && dates[i] === td; i--) tp++;     // 今日ついた丸（2倍なら2つ）
+  var o = { kind: 'normal', need: c.need, pt: pt, dates: dates, tp: tp, name: c.name || '', noShow: c.noShow || '', kw: !!(c.kw && c.kw.s === 'avail'), old: null, rec: noRec ? '' : rk, day: td };
+  if (has(/^プラチナクラス達成/)) {                // 12ptで継続：満タンのカードに今日の丸を押してから、裏返して新しいカードへ
+    o.kind = 'renew';
+    var add = Math.max(1, (r.dbl ? 2 : 1) - tp), pc = prev && prev.card, pd = (pc && pc.no === c.no && pc.rank === 'プラチナ' && pc.dates || []).filter(function (d) { return d && d < td; });
+    var od = pd.length === c.need - add ? pd.slice() : []; while (od.length < c.need - add) od.push('');   // 前の日付が分からなければ、金の丸だけ
+    for (i = 0; i < add; i++) od.push(td);
+    o.old = { dates: od, add: add };
+  } else if (has(/金額条件で更新しました/)) o.kind = 'renew';
+  else if (has(/^ファーストクラス達成！(新しいプラチナ|金額条件|$)/)) o.kind = 'welcome';
+  else if (tp >= 2) o.kind = 'double';
+  else if (!tp) return null;
+  return o;
+}
+function mcText(o) {                                // [英字の見出し, 大きい文字, その下の文]
+  var line = o.pt + 'ポイント目　あと' + (o.need - o.pt) + 'ptで継続';
+  if (o.kind === 'double') return ['DOUBLE POINTS', 'ポイント2倍', '次回予約の特典で、2ポイントつきました<br>' + line];
+  if (o.kind === 'welcome') return ['WELCOME', 'プラチナクラスへ<br>ようこそ', !o.pt ? '次のご来店が<br>1ポイント目です' : o.pt === 1 ? '今日が1ポイント目です' : '今日で' + o.pt + 'ポイント目です'];
+  if (o.kind === 'renew') return ['RENEWAL', 'プラチナ更新、<br>おめでとうございます', o.pt ? '新しいカードの' + line : '新しいカードは、<br>次のご来店が1ポイント目です'];
+  return ['PLATINUM', 'ご来店<br>ありがとうございます', line];
+}
+function mcCells(g, dates, n, fresh, o) {           // 丸（fresh＝最後のいくつかを、あとで押す）と、お名前・No.
+  var h = '', i, s, m, at;
+  for (i = 0; i < n && i < g.s.length; i++) {
+    s = g.s[i]; m = String(dates[i] || '').match(/^(\d{4})-(\d{2})-(\d{2})$/); at = 'left:' + s[0] + '%;top:' + s[1] + '%;width:' + s[2] + '%;height:' + s[3] + '%';
+    h += '<div class="cell' + (s[4] ? ' fr' : '') + (i >= n - fresh ? ' nw' : '') + '" data-i="' + i + '" style="' + at + '">' + (m ? '<span>' + m[1] + '</span><span>' + (+m[2]) + '/' + (+m[3]) + '</span>' : '') + '</div>';
+    if (i >= n - fresh) h += '<div class="ha" data-h="' + i + '" style="' + at + '"></div>';
+  }
+  h += '<div class="nm" style="left:' + ((g.n[0] + g.n[1]) / 2) + '%;top:' + g.ty + '%;color:' + g.tc + '">' + esc(o.name) + '</div>';
+  h += '<div class="nn" style="left:' + ((g.o[0] + g.o[1]) / 2) + '%;top:' + g.ty + '%;color:' + g.tc + '">' + esc(o.noShow) + '</div>';
+  return h;
+}
+function mcRun(o, done) {
+  var g = GEO['プラチナ'], ci = $('cimg'), src = (ci && ci.currentSrc && /card_platinum/.test(ci.currentSrc)) ? ci.currentSrc : g.img + '?v=' + IMG_VER;
+  var im = new Image(), gone = false, tm = setTimeout(function () { gone = true; }, 2500);       // 絵が2.5秒で届かなければ、出さない（カードは、いつもどおり見える）
+  im.onload = function () { if (gone) return; gone = true; clearTimeout(tm); mcShow(o, g, src); if (done) done(); };
+  im.onerror = function () { gone = true; clearTimeout(tm); };
+  im.src = src;
+}
+function mcShow(o, g, src) {
+  var old = $('mc'); if (old && old.parentNode) old.parentNode.removeChild(old);
+  if (o.rec) sset(o.rec, { day: o.day });
+  var t = mcText(o), th = THEME[new Date().getMonth() + 1] || THEME[12], el = document.createElement('div'), timers = [], closed = false, i, du = '';
+  var reduce = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  for (i = 1; i <= 16; i++) { var rn = function (k) { var x = Math.sin((i + 1) * k * 12.9898) * 43758.5453; return x - Math.floor(x); }; du += '<i style="left:' + (rn(1) * 100).toFixed(1) + '%;top:' + (rn(2) * 100).toFixed(1) + '%;animation-delay:-' + (rn(3) * 2.6).toFixed(2) + 's"></i>'; }
+  el.id = 'mc'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'プラチナクラスのカード');
+  el.innerHTML = '<div class="du">' + du + '</div><div class="pp"><div class="cd" id="mcC" style="aspect-ratio:' + g.ar + '"><img alt="" src="' + esc(src) + '"><div id="mcO"></div><div class="gl"></div></div></div><div class="sh"></div>' +
+    '<div class="ms" id="mcM"><p class="tg">' + t[0] + '</p><h2>' + t[1] + '</h2><p class="sb">' + t[2] + '</p>' + (o.kind === 'renew' && o.kw ? '<span class="kc">更新特典　極トリートメント</span>' : '') +
+    (o.name ? '<p class="ty"><span style="white-space:nowrap">' + esc(o.name) + ' 様</span>　<span style="white-space:nowrap">いつもありがとうございます</span></p>' : '') + '<p class="gr">' + esc(th.greet) + '</p></div><div class="fx" id="mcF"></div><p class="hn">画面を押すと閉じます</p>';
+  document.body.appendChild(el); document.documentElement.style.overflow = 'hidden';
+  var cd = $('mcC'), ov = $('mcO');
+  function at(f, ms) { timers.push(setTimeout(f, ms)); }
+  function anim(k) { cd.className = 'cd'; void cd.offsetWidth; if (k) cd.classList.add(k); }
+  function fit() {                                  // 丸の文字の大きさと、長いお名前を縮める（下のカードと同じ）
+    var W = cd.clientWidth || 340, u = W / 100; cd.style.setProperty('--u', u + 'px');
+    [['.nm', g.n], ['.nn', g.o]].forEach(function (a) { var e = ov.querySelector(a[0]); if (!e) return; var box = (a[1][1] - a[1][0]) / 100 * W * 0.93; e.style.fontSize = (u * 3.9) + 'px'; var w = e.scrollWidth; if (w > box) e.style.fontSize = (u * 3.9 * box / w) + 'px'; });
+  }
+  function cells(oldCard) { ov.innerHTML = oldCard ? mcCells(g, o.old.dates, o.need, o.old.add, o) : mcCells(g, o.dates, o.pt, o.tp, o); fit(); }
+  function burst(node, n, far) {                    // 金の粉
+    var a = el.getBoundingClientRect(), b = node.getBoundingClientRect(), x = b.left + b.width / 2 - a.left, y = b.top + b.height / 2 - a.top, h = '', k, an, d;
+    for (k = 0; k < n; k++) { an = k / n * Math.PI * 2 + (k % 3) * 0.2; d = far * (0.6 + ((k * 37) % 10) / 14); h += '<i class="sp" style="left:' + x.toFixed(0) + 'px;top:' + y.toFixed(0) + 'px;--dx:' + (Math.cos(an) * d).toFixed(0) + 'px;--dy:' + (Math.sin(an) * d).toFixed(0) + 'px"></i>'; }
+    $('mcF').insertAdjacentHTML('beforeend', h);
+  }
+  function press(list, d) {                         // 今日の丸を、ひとつずつ押す
+    list.forEach(function (c, k) {
+      at(function () { c.classList.add('go'); }, d + k * 550);
+      at(function () { var h = ov.querySelector('.ha[data-h="' + c.getAttribute('data-i') + '"]'); if (h) h.classList.add('go'); burst(c, 14, 40); }, d + k * 550 + 250);
+    });
+    return d + list.length * 550;
+  }
+  function close() { if (closed) return; closed = true; timers.forEach(clearTimeout); el.classList.remove('on'); document.documentElement.style.overflow = ''; setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 400); }
+  el.onclick = close;
+  if (reduce) { cells(false); anim('still'); el.classList.add('on'); $('mcM').classList.add('in'); at(close, 4500); return el; }
+  cells(!!o.old);
+  function start() {                                // 絵の準備（デコード）と最初の描画が終わってから動かす（動き出しが、カクッとしないように）
+    if (closed) return;
+    el.classList.add('on'); anim('up'); at(function () { anim('tilt'); }, 800); at(function () { anim('flat'); }, 1750);
+    var tt = press([].slice.call(ov.querySelectorAll('.cell.nw')), 2170);
+    if (o.old) {
+      at(function () { burst(cd, 30, 150); }, tt); tt += 500;
+      at(function () { anim('flip'); }, tt); at(function () { cells(false); }, tt + 350); tt += 800;
+      if (o.tp) { at(function () { press([].slice.call(ov.querySelectorAll('.cell.nw')), 0); }, tt); tt += o.tp * 550; }
+    } else if (!o.tp) { at(function () { burst(cd, 24, 120); }, tt); tt += 450; }     // ようこそ・更新で、今日の丸がまだ無いとき
+    at(function () { $('mcM').classList.add('in'); }, tt);
+    at(close, tt + 3500);
+  }
+  var oi = cd.querySelector('img'), ready = function () { requestAnimationFrame(function () { requestAnimationFrame(start); }); };
+  if (oi.decode) oi.decode().then(ready, ready); else ready();
+  return el;
+}
+/* 見た目の確認用: ?metal=normal|double|welcome|welcome1|renew|renewamt  &n=ポイント（ログインなしで開ける。お名前・No.は見本） */
+function mcPreview() {
+  var k = qs.get('metal'), td = ymdNow(), n = Math.max(1, Math.min(11, +qs.get('n') || (k === 'double' ? 9 : 7))), msgs = [], dbl = false, tp = 1, prev = null, i;
+  var back = function (j) { var d = new Date(td + 'T00:00:00'); d.setDate(d.getDate() - j * 28); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); };
+  var past = function (m) { var a = []; for (i = m; i >= 1; i--) a.push(back(i)); return a; };
+  if (k === 'double') { dbl = true; tp = 2; } else if (k === 'welcome') { n = 0; msgs = ['ファーストクラス達成！']; } else if (k === 'welcome1') { n = 1; msgs = ['ファーストクラス達成！金額条件でプラチナクラスに昇格しました']; }
+  else if (k === 'renew') { n = 0; msgs = ['プラチナクラス達成！']; prev = { card: { no: 'preview', rank: 'プラチナ', dates: past(11) } }; } else if (k === 'renewamt') { n = 1; msgs = ['金額条件で更新しました']; }
+  var ds = n ? past(n - Math.min(tp, n)) : []; while (ds.length < n) ds.push(td);
+  var r = { state: 'linked', granted: true, dbl: dbl, msgs: msgs, card: { no: 'preview', rank: 'プラチナ', need: 12, pt: n, dates: ds, last: td, granted: true, name: '見本 花子', noShow: '9101', kw: /^renew/.test(k) ? { s: 'avail' } : { s: 'none' } } };
+  var p = mcPlan(r, prev, true); $('loading').textContent = 'プレビュー（画面をタップするともう一度）'; show('loading'); $('loading').onclick = function () { if (p) mcRun(p); }; if (p) mcRun(p);
+}
 var TRIP_ON = false;                                // プラチナの旅の演出のスイッチ。使う時だけ true にする（?trip=… の見た目確認は、このスイッチに関係なく開ける）
-function tripCheck(r) { if (!TRIP_ON) return; try { var p = mkPlan(r); if (p) runTrip(p); } catch (e) { } }
+function tripCheck(r, prev) {
+  if (METAL_ON) {                                  // いまはメタルカード（B案）。旅の演出は止めたまま
+    try { var q = mcPlan(r, prev); if (q) requestAnimationFrame(function () { setTimeout(function () { mcRun(q); }, 0); }); } catch (e) { }   // 下のカードを先に描いてから、演出の準備をする（カードの表示を遅らせない）
+    return;
+  }
+  if (!TRIP_ON) return; try { var p = mkPlan(r); if (p) runTrip(p); } catch (e) { }
+}
 /* 見た目の確認用: ?trip=normal|double|amount|stay|goal|done|welcome|renew  &m=月  &n=位置（ログインなしで開ける） */
 function preview() {
   var k = qs.get('trip'), n = +(qs.get('n') || 4), m = +qs.get('m') || (new Date().getMonth() + 1), o = { kind: 'hop', from: n - 1, to: n, need: 12, tp: 1, lead: false, mo: m };
@@ -482,7 +647,8 @@ function preview() {
   var p = scene(o); p.date = ''; $('loading').textContent = 'プレビュー（画面をタップするともう一度）'; show('loading'); $('loading').onclick = function () { runTrip(p); }; runTrip(p);
 }
 window.__trip = { plan: mkPlan, scene: scene };
-if (qs.get('trip')) preview(); else boot();
+window.__metal = { plan: mcPlan, text: mcText };
+if (qs.get('trip')) preview(); else if (qs.get('metal')) mcPreview(); else boot();
 })();
 </script>
 </body>
