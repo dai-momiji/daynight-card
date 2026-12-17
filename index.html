@@ -255,9 +255,11 @@ function apply(r, fromPoll) {
   else if (r.state === 'pending') {
     show('pend'); var nm = r.name || ''; $('pendTxt').textContent = (nm ? nm + ' 様、' : '') + 'お名前を受け付けました。';
     $('pendOa').href = 'https://line.me/R/oaMessage/' + OA_ID + '/?' + encodeURIComponent(nm);
-    poller = setInterval(function () { call({ action: 'card' }).then(function (x) { if (x.state === 'linked') { x.justRegistered = true; apply(x, true); } }).catch(function () { }); }, 5000);
+    poller = setInterval(pendCheck, 5000);                // 画面が裏にあるあいだは聞かない（戻ったら、すぐ1回聞く。2026-12-18）
   } else { show('landing'); $('regBox').hidden = !KEY; $('noKeyBox').hidden = !!KEY; }   // QRなし（公式LINEのメニューなど）は、名前の入力を出さない。連携コードの欄は残す
 }
+function pendCheck() { if (document.hidden || STATE !== 'pending') return; call({ action: 'card' }).then(function (x) { if (x.state === 'linked' && STATE === 'pending') { x.justRegistered = true; apply(x, true); } }).catch(function () { }); }   // 登録待ちのあいだ：お店で登録が終わったら、カードに切り替える
+document.addEventListener('visibilitychange', function () { if (!document.hidden && TOKEN && STATE === 'pending') pendCheck(); });
 document.addEventListener('visibilitychange', function () { if (!document.hidden && TOKEN && STATE === 'linked') call({ action: 'card' }).then(function (r) { if (r.state === 'linked') { var prev = LAST; lastPut(r); drawCard(r, true); mcCheck(r, prev); } }).catch(function () { }); });
 
 /* ---------- 初回の入力 ---------- */
