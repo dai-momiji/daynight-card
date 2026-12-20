@@ -4,8 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Day&Night ポイントカード</title>
-<!-- LINEの道具は、画面を出すのを止めないように、あとから読む（読み終わるまで、起動は待つ）。サーバーとは、先につなぎ始めておく -->
-<script id="liffSdk" async src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+<!-- LINEがページを開く時、アドレスの「#」のうしろに本人の証明（id_token）を付けてくる。それを、いちばん先に読んでおく（2026-12-20）。
+     証明があれば、LINEの道具は読まずにサーバーへ頼む（下の boot）。無ければ、今まで通り道具を読む（画面を出すのを止めないように、あとから読む）。サーバーとは、先につなぎ始めておく -->
+<script>
+var EARLY_HASH = location.hash;
+function loadSdk() { if (document.getElementById('liffSdk')) return; var s = document.createElement('script'); s.id = 'liffSdk'; s.async = true; s.src = 'https://static.line-scdn.net/liff/edge/2/sdk.js'; document.head.appendChild(s); }
+if (!/(^#|&)id_token=/.test(EARLY_HASH)) loadSdk();
+</script>
 <link rel="preconnect" href="https://script.google.com" crossorigin>
 <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
 <style>
@@ -221,30 +226,62 @@ function lastRank() { try { var x = JSON.parse(localStorage.getItem(LK) || 'null
 function sdkReady() {
   return new Promise(function (ok, ng) {
     if (window.liff && liff.init) return ok();
-    var s = $('liffSdk'), t = setTimeout(function () { ng(new Error('LINEの読み込みに時間がかかっています。電波の良い所で、もう一度開いてください')); }, 20000);
+    loadSdk(); var s = $('liffSdk'), t = setTimeout(function () { ng(new Error('LINEの読み込みに時間がかかっています。電波の良い所で、もう一度開いてください')); }, 20000);
     var go = function () { clearTimeout(t); window.liff && liff.init ? ok() : ng(new Error('LINEの読み込みに失敗しました。もう一度開いてください')); };
     if (!s) return go(); s.addEventListener('load', go); s.addEventListener('error', go);
   });
 }
 
 function call(payload) {
-  payload.idToken = TOKEN;
+  payload.idToken = TOKEN; payload.via = VIA;
   return fetch(EXEC_URL, { method: 'POST', body: JSON.stringify(payload) }).then(function (r) { return r.json(); }).then(function (j) { if (j.error) throw new Error(j.error); return j; });
 }
 function fail(msg) { $('wait').hidden = true; show('errBox'); $('errTxt').textContent = msg; }
 
 /* ---------- 起動 ---------- */
-function boot() {
-  show('loading');
-  sdkReady().then(function () { return liff.init({ liffId: LIFF_ID }); }).then(function () {
+/* LINEが付けてきた本人の証明（id_token）を、そのまま使う（2026-12-20）。
+ *   LINEの準備（道具の読み込み・鍵の確認）と、QRの時に起きるページの読み直し（LINEの準備の中で、?liff.state=… から ?e=… へ開き直す）を待たずに、すぐサーバーへ頼める。
+ *   ここで読むのは「誰か（sub）」「このお店のLINEのものか（aud）」「期限（exp）」だけ。本物かどうかは、これまで通りサーバーが毎回LINEに確かめる。
+ *   無い・このお店のものでない・期限切れなら null（今まで通り、LINEの準備を待つ） */
+function earlyTok() {
+  try {
+    var t = new URLSearchParams(String(window.EARLY_HASH || '').replace(/^#/, '')).get('id_token'); if (!t) return null;
+    var p = t.split('.'); if (p.length !== 3) return null;
+    var b = p[1].replace(/-/g, '+').replace(/_/g, '/'); while (b.length % 4) b += '=';
+    var j = JSON.parse(decodeURIComponent(Array.prototype.map.call(atob(b), function (c) { return '%' + ('0' + c.charCodeAt(0).toString(16)).slice(-2); }).join('')));
+    if (!j.sub || String(j.aud) !== LIFF_ID.split('-')[0] || !(Number(j.exp) * 1000 > Date.now() + 30000)) return null;
+    return { t: t, sub: String(j.sub) };
+  } catch (e) { return null; }
+}
+var EARLY = earlyTok(), VIA = '';                           // VIA：サーバーの記録用（h＝証明をそのまま使った／i＝LINEの準備のあと）
+function prePaint() {                                       // 前回のカードを先に出す（演出・お知らせは、返事が来てから）
+  var pre = lastGet(SUB);
+  if (pre && STATE === null) { drawCard(pre); $('banner').innerHTML = ''; $('wait').textContent = KEY ? '今日のポイントをつけています…' : '最新のカードを読み込んでいます…'; $('wait').hidden = false; show('card'); }
+}
+function send() { return KEY ? call({ action: 'entry', key: KEY, store: STORE }) : call({ action: 'card' }); }
+function viaInit() {                                        // 今まで通り：LINEの準備をしてから
+  return sdkReady().then(function () { return liff.init({ liffId: LIFF_ID }); }).then(function () {
     if (!liff.isLoggedIn()) { liff.login({ redirectUri: location.href }); return; }
     TOKEN = liff.getIDToken();
     if (!TOKEN) { liff.login({ redirectUri: location.href }); return; }
     try { SUB = (liff.getDecodedIDToken && (liff.getDecodedIDToken() || {}).sub) || ''; } catch (e) { SUB = ''; }
-    var pre = lastGet(SUB);                                   // 前回のカードを先に出す（演出・お知らせは、返事が来てから）
-    if (pre && STATE === null) { drawCard(pre); $('banner').innerHTML = ''; $('wait').textContent = KEY ? '今日のポイントをつけています…' : '最新のカードを読み込んでいます…'; $('wait').hidden = false; show('card'); }
-    return KEY ? call({ action: 'entry', key: KEY, store: STORE }) : call({ action: 'card' });
-  }).then(function (r) { if (r) apply(r); }).catch(function (e) { fail(e.message || String(e)); });
+    VIA = 'i'; prePaint();
+    return send();
+  });
+}
+function boot() {
+  show('loading');
+  var e = EARLY, go;
+  if (e) {
+    TOKEN = e.t; SUB = e.sub; VIA = 'h'; prePaint();
+    go = send().then(function (r) {                          // 使い終わった証明は、アドレスから消しておく（LINEの道具も、準備の時に消している）
+      try { history.replaceState(history.state, '', location.pathname + location.search); } catch (x) { } return r;
+    }, function (err) {                      // LINEの確認で断られた時だけ、今まで通りLINEの準備をしてから、もう一度頼む（ポイントは、サーバーで1日1回まで）
+      if (!/LINEの(確認|情報)/.test(String(err && err.message || ''))) throw err;
+      EARLY = null; return viaInit();
+    });
+  } else go = viaInit();
+  go.then(function (r) { if (r) apply(r); }).catch(function (e) { fail(e.message || String(e)); });
 }
 $('retry').onclick = boot;
 
