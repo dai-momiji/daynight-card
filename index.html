@@ -11,8 +11,7 @@ var EARLY_HASH = location.hash;
 function loadSdk() { if (document.getElementById('liffSdk')) return; var s = document.createElement('script'); s.id = 'liffSdk'; s.async = true; s.src = 'https://static.line-scdn.net/liff/edge/2/sdk.js'; document.head.appendChild(s); }
 if (!/(^#|&)id_token=/.test(EARLY_HASH)) loadSdk();
 </script>
-<link rel="preconnect" href="https://script.google.com" crossorigin>
-<link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
+<link rel="preconnect" href="https://dn-point.dn-card.workers.dev" crossorigin>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:#f4f3f1;color:#1d1f24;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;font-size:16px;line-height:1.55}
@@ -174,7 +173,7 @@ details{margin-top:14px}summary{font-size:14px;color:#666;cursor:pointer;padding
 (function () {
 'use strict';
 /* ===== 設定（URLは入れてあります。デプロイを作り直してURLが変わった時だけ書き換える） ===== */
-var EXEC_URL = 'https://script.google.com/macros/s/AKfycbxoAz6Q4mZ1rubjTbIkqdMOquyM1wyJ_xPzkIvdAyZQDX6GBYc0j9ceDSbvImycfBfI/exec';
+var EXEC_URL = 'https://dn-point.dn-card.workers.dev/';
 var LIFF_ID = '2012831074-StuSecSS';
 var OA_URL = 'https://line.me/R/ti/p/@dn2011', OA_ID = '@dn2011';
 var IMG_VER = '7';

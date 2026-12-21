@@ -9,7 +9,7 @@
   スタッフ画面の「枠のページ」。
   Apps Script の画面には、iPhone・iPad の「ホーム画面に追加」で使われるアイコン指定（apple-touch-icon）を
   書けないため、このページにアイコンと名前を指定し、中にスタッフ画面（Apps Script）を表示する。
-  スタッフ画面は、これまでの Apps Script の URL（下の iframe の src）のまま動く。
+  スタッフ画面は、Cloudflare（下の iframe の src。2026-12-22 に Apps Script から引っ越した）。戻す時は cf/scripts/switch_site.js --back。
   ※ src は、お客様ページ（site/index.html）の EXEC_URL と同じ。変えるときは、tests/test_smoke.js が食い違いを知らせる。
 -->
 <link rel="apple-touch-icon" href="https://dai-momiji.github.io/daynight-card/staff_icon.png">
@@ -27,12 +27,12 @@ iframe{position:fixed;top:0;left:0;width:100%;height:calc(100% - var(--sab, env(
 </style>
 </head>
 <body>
-<iframe id="app" title="ポイントカード" src="https://script.google.com/macros/s/AKfycbxoAz6Q4mZ1rubjTbIkqdMOquyM1wyJ_xPzkIvdAyZQDX6GBYc0j9ceDSbvImycfBfI/exec"></iframe>
+<iframe id="app" title="ポイントカード" src="https://dn-point.dn-card.workers.dev/"></iframe>
 <script>
 /* 合言葉を、この「枠のページ」で覚える。iPhone・iPad は、枠の中（Apps Script）の保存を、アプリを終了すると消すことがあるため。
    やり取りするのは、このページの枠の中のスタッフ画面だけ。このページが、ほかのサイトの枠の中で開かれているときは、何もしない */
 (function () {
-  var K = 'dn_staff_pin', app = document.getElementById('app'), OK = /^https:\/\/(script\.google\.com|[a-z0-9-]+\.googleusercontent\.com)$/;
+  var K = 'dn_staff_pin', app = document.getElementById('app'), OK = /^https:\/\/(dn-point\.dn-card\.workers\.dev|script\.google\.com|[a-z0-9-]+\.googleusercontent\.com)$/;
   if (window.top !== window) return;
   function inside(w) { for (var i = 0; i < 6 && w; i++) { if (w === app.contentWindow) return true; if (w === w.parent) return false; w = w.parent; } return false; }
   window.addEventListener('message', function (e) {
